@@ -16,8 +16,8 @@ def test_legacy_migration_counts_and_independent_statuses() -> None:
     migration = build_legacy_migration(remap_path=DEFAULT_REMAP_PATH)
     counts = migration["migration_counts"]
     assert counts == {
-        "legacy_identities": 364,
-        "verified_events": 127,
+        "legacy_identities": 389,
+        "verified_events": 152,
         "event_candidates": 237,
         "promoted_identity_holds": 454,
         "research_closures": 5246,

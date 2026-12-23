@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- feat: resolve the top 25 unresolved ticker eras with event-backed manual overrides,
+  clear all 40 same-name multi-registrant CIK ambiguities by SEC submissions era filing
+  activity, route 7 fund/ETN rows out of the operating lane, propagate through the V3
+  local program (verified identity 818 -> 843, event verified 127 -> 156; priority queue
+  4,929 -> 4,904 rows), and add a ranks 251-500 name-curation batch (250/250 names, 217
+  selected CIKs; cumulative top-500 covers 93.6% of original unresolved priority volume).
+  No code changes; override CSV 364 -> 389 rows; review queue restored to cohort order
+  after rebuild because membership was unchanged. `[CA][REH][KBT][CDiP]`
+
 - feat: a blank-SIC candidate that clears the existing `blank_sic_lead_high_confidence`
   bar (`entityType="operating"` + a substantive filing landing in the era) *and* has
   ever filed Form N-54A — the formal, self-filed, one-time legal election to be
