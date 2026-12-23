@@ -35,7 +35,11 @@ QUEUE_COLUMNS = (
 
 
 def snapshot_cohort(root: Path, rows: list[dict[str, Any]]) -> tuple[str, bool]:
-    selected = [_cohort_row(row) for row in rows]
+    # Cohort identity is membership, not review-queue ordering; sort so priority
+    # re-sorts after override imports do not change the stable-cohort fingerprint.
+    selected = sorted(
+        (_cohort_row(row) for row in rows), key=lambda row: row["symbol_era_id"]
+    )
     digest = fingerprint(selected)
     manifest_path, cohort_path = root / "cohort_manifest.json", root / "review_cohort.jsonl"
     if manifest_path.exists():

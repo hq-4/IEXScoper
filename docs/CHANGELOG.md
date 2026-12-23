@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- fix: make `resolution_v2_outputs.snapshot_cohort` order-independent by sorting
+  cohort rows by `symbol_era_id` before fingerprinting; priority re-sorts after override
+  imports no longer trip the stable-cohort guard. Refreshed `cohort_manifest.json` and
+  `review_cohort.jsonl` to the sorted hash; added 2 tests. Also imported the next 25
+  event-backed overrides (verified identity 843 -> 868; event verified 156 -> 181;
+  priority queue 4,904 -> 4,879 rows), resolved batch-251-500 CIK gaps, routed 116
+  instrument/fund rows to an instrument-lane report, added ranks 501-750 name curation
+  (250/250 names, 184 selected CIKs; cumulative top-750 96.6% of original queue volume),
+  and refreshed `~/projects/PROJECTS.md`. `[CA][REH][KBT][CDiP]`
+
 - feat: resolve the top 25 unresolved ticker eras with event-backed manual overrides,
   clear all 40 same-name multi-registrant CIK ambiguities by SEC submissions era filing
   activity, route 7 fund/ETN rows out of the operating lane, propagate through the V3
