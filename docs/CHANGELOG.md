@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- feat: productize the snapshot-curation pipeline into `utils/nasdaq_symdir.py` and
+  `utils/nasdaq_symdir_cik.py` with tests, add instrument-lane parent resolution
+  (`utils/instrument_lane_resolution.py`, `utils/build_instrument_lane_resolution.py`),
+  import 50 more event-backed overrides (top operating rows from the current queue and
+  ranks 251-500; verified identity 868 -> 918, verified events 181 -> 231; priority queue
+  4,879 -> 4,829 rows / 34.11M trade rows), confirm all 24 ranks 501-750 web-lead names,
+  and record the tail-coverage decision note. `[CA][REH][KBT][CDiP]`
+
 - fix: make `resolution_v2_outputs.snapshot_cohort` order-independent by sorting
   cohort rows by `symbol_era_id` before fingerprinting; priority re-sorts after override
   imports no longer trip the stable-cohort guard. Refreshed `cohort_manifest.json` and
