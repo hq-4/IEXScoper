@@ -29,6 +29,7 @@ from src.framework.logging import get_logger, setup_logging
 from utils.dead_ticker_review_schema import DEFAULT_OUTPUT_ROOT
 
 DEFAULT_REVIEW_QUEUE_PATH = DEFAULT_OUTPUT_ROOT / "dead_ticker_review_queue.parquet"
+DEFAULT_IEX_SUMMARY_PATH = Path("reports/iex-entity-enrichment/summary.json")
 DETAIL_COLUMNS = [
     "first_year",
     "research_route",
@@ -47,15 +48,19 @@ DETAIL_COLUMNS = [
 class TrulyMissingConfig:
     review_queue_path: Path
     output_root: Path
+    iex_summary_path: Path | None = None
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--review-queue-path", default=str(DEFAULT_REVIEW_QUEUE_PATH))
     parser.add_argument("--output-root", default=str(DEFAULT_OUTPUT_ROOT))
+    parser.add_argument("--iex-summary-path", default=str(DEFAULT_IEX_SUMMARY_PATH))
     args = parser.parse_args()
     config = TrulyMissingConfig(
-        review_queue_path=Path(args.review_queue_path), output_root=Path(args.output_root)
+        review_queue_path=Path(args.review_queue_path),
+        output_root=Path(args.output_root),
+        iex_summary_path=Path(args.iex_summary_path),
     )
     setup_logging(str(config.output_root / "truly_missing_eras_by_year.jsonl"))
     result = build_truly_missing_by_year(config)
@@ -81,9 +86,59 @@ def build_truly_missing_by_year(config: TrulyMissingConfig) -> dict[str, Any]:
     ).with_columns(pl.col("first_day").str.slice(0, 4).alias("first_year"))
     by_year = year_summary(missing)
     clusters = cluster_summary(missing)
-    summary = build_summary(missing, by_year, clusters)
+    iex_coverage = iex_coverage_summary(missing)
+    iex_snapshot_meta = load_iex_snapshot_meta(config.iex_summary_path)
+    summary = build_summary(missing, by_year, clusters, iex_coverage, iex_snapshot_meta)
     write_outputs(config.output_root, missing, by_year, clusters, summary)
     return {"summary": summary, "by_year": by_year.to_dicts(), "clusters": clusters.to_dicts()}
+
+
+def iex_coverage_summary(missing: pl.DataFrame) -> dict[str, Any]:
+    """Summarize IEX entity-snapshot availability among truly missing eras.
+
+    IEX snapshots are listing evidence, not historical identity proof; these counts
+    show how many missing eras can at least be tied to an observed IEX entity row.
+    """
+    if "iex_entity_confidence" not in missing.columns:
+        return {"available": False}
+    confidence = missing["iex_entity_confidence"].fill_null("")
+    unmatched_label = "iex_snapshot_unmatched"
+    counts = {
+        row["iex_entity_confidence"]: row["len"]
+        for row in missing.group_by("iex_entity_confidence").len().to_dicts()
+    }
+    unmatched = int(counts.get(unmatched_label, 0))
+    matched = missing.height - unmatched
+    result: dict[str, Any] = {
+        "available": True,
+        "eras_with_iex_entity_evidence": matched,
+        "eras_without_iex_entity_evidence": unmatched,
+        "share_with_iex_entity_evidence": round(matched / missing.height, 6)
+        if missing.height
+        else 0.0,
+        "by_iex_entity_confidence": dict(sorted(counts.items())),
+        "depends_on_confidence_column": str(confidence.dtype),
+    }
+    if "iex_seen_in_latest" in missing.columns:
+        result["eras_seen_in_latest_snapshot"] = int(
+            missing["iex_seen_in_latest"].fill_null(False).sum()
+        )
+    return result
+
+
+def load_iex_snapshot_meta(path: Path | None) -> dict[str, Any] | None:
+    if path is None or not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        "report_path": str(path),
+        "first_snapshot": data.get("first_snapshot"),
+        "last_snapshot": data.get("last_snapshot"),
+        "valid_snapshot_count": data.get("valid_snapshot_count"),
+        "invalid_snapshot_count": data.get("invalid_snapshot_count"),
+        "entity_symbol_count": data.get("entity_symbol_count"),
+        "snapshot_row_count": data.get("snapshot_row_count"),
+    }
 
 
 def year_summary(missing: pl.DataFrame) -> pl.DataFrame:
@@ -117,7 +172,11 @@ def cluster_summary(missing: pl.DataFrame) -> pl.DataFrame:
 
 
 def build_summary(
-    missing: pl.DataFrame, by_year: pl.DataFrame, clusters: pl.DataFrame
+    missing: pl.DataFrame,
+    by_year: pl.DataFrame,
+    clusters: pl.DataFrame,
+    iex_coverage: dict[str, Any] | None = None,
+    iex_snapshot_meta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     floor_day = missing["first_day"].min()
     at_floor = missing.filter(pl.col("first_day") == floor_day).height
@@ -135,6 +194,8 @@ def build_summary(
         "years": by_year.to_dicts(),
         "research_route_totals": route_totals.to_dicts(),
         "clusters": clusters.to_dicts(),
+        "iex_snapshot_availability": iex_coverage or {"available": False},
+        "iex_snapshot_metadata": iex_snapshot_meta,
         "caveats": [
             "'truly missing' means canonical_identity_usable_default is not True: no "
             "verified/corroborated fact and no non-contested openfigi_asserted fact.",
@@ -142,6 +203,9 @@ def build_summary(
             f"{at_floor} of {missing.height} rows share that exact first_day, so the "
             "earliest year bucket overcounts true launches and undercounts tickers that "
             "were already trading before data collection began.",
+            "IEX entity snapshots are current/listing evidence only; a snapshot match "
+            "does not prove historical issuer identity, and local snapshots cover only "
+            "a partial 2026 window.",
             "instrument_type/source_classification are first-pass heuristics, not proof.",
         ],
     }
@@ -212,7 +276,47 @@ def write_markdown(path: Path, detail: pl.DataFrame, summary: dict[str, Any]) ->
                 "{first_day} | {last_day} |".format(**detail_row)
             )
         lines.append("")
-    lines.extend(["## Caveats", ""])
+    lines.extend(["", "## IEX Snapshot Availability", ""])
+    iex_cov = summary.get("iex_snapshot_availability") or {}
+    if iex_cov.get("available"):
+        meta = summary.get("iex_snapshot_metadata") or {}
+        if meta:
+            lines.append(
+                "- Snapshot corpus: `{first}` to `{last}`; valid `{valid}` / invalid `{invalid}`; "
+                "`{entities}` entity symbols over `{rows}` snapshot rows".format(
+                    first=meta.get("first_snapshot"),
+                    last=meta.get("last_snapshot"),
+                    valid=meta.get("valid_snapshot_count"),
+                    invalid=meta.get("invalid_snapshot_count"),
+                    entities=meta.get("entity_symbol_count"),
+                    rows=meta.get("snapshot_row_count"),
+                )
+            )
+        lines.append(
+            "- Truly missing eras with an IEX entity match: `{matched}` / `{total}` "
+            "({share:.1%})".format(
+                matched=iex_cov.get("eras_with_iex_entity_evidence"),
+                total=summary["total_truly_missing_eras"],
+                share=float(iex_cov.get("share_with_iex_entity_evidence", 0.0)),
+            )
+        )
+        lines.append(
+            "- Truly missing eras without an IEX entity match: `{unmatched}`".format(
+                unmatched=iex_cov.get("eras_without_iex_entity_evidence")
+            )
+        )
+        if "eras_seen_in_latest_snapshot" in iex_cov:
+            lines.append(
+                "- Matched eras still present in the latest snapshot: `{}`".format(
+                    iex_cov["eras_seen_in_latest_snapshot"]
+                )
+            )
+        lines.extend(["", "| IEX Entity Confidence | Eras |", "|---|---:|"])
+        for key, value in (iex_cov.get("by_iex_entity_confidence") or {}).items():
+            lines.append(f"| {key} | {value} |")
+    else:
+        lines.append("- IEX entity confidence columns were not available in the review queue.")
+    lines.extend(["", "## Caveats", ""])
     lines.extend(f"- {item}" for item in summary["caveats"])
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

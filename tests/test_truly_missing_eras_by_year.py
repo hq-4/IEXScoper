@@ -32,6 +32,13 @@ def test_build_truly_missing_by_year(tmp_path: Path) -> None:
             "first_day": ["20170101", "20170601", "20180101", "20190101"],
             "last_day": ["20170601", "20171201", "20180601", "20190601"],
             "canonical_identity_usable_default": [None, False, True, None],
+            "iex_entity_confidence": [
+                "iex_snapshot_overlap",
+                "iex_snapshot_unmatched",
+                "iex_snapshot_overlap",
+                "iex_current_symbol_only",
+            ],
+            "iex_seen_in_latest": [True, None, True, True],
         }
     ).write_parquet(review_path)
 
@@ -52,6 +59,20 @@ def test_build_truly_missing_by_year(tmp_path: Path) -> None:
     assert clusters[("2017", "operating_company_sec_event")]["eras"] == 1
     assert clusters[("2017", "fund_or_trust_closure")]["eras"] == 1
     assert clusters[("2019", "operating_company_sec_event")]["trade_rows"] == 400
+
+    iex_cov = result["summary"]["iex_snapshot_availability"]
+    assert iex_cov["available"] is True
+    assert iex_cov["eras_with_iex_entity_evidence"] == 2
+    assert iex_cov["eras_without_iex_entity_evidence"] == 1
+    assert iex_cov["eras_seen_in_latest_snapshot"] == 2
+    assert iex_cov["by_iex_entity_confidence"] == {
+        "iex_current_symbol_only": 1,
+        "iex_snapshot_overlap": 1,
+        "iex_snapshot_unmatched": 1,
+    }
+    report = (output_root / "truly_missing_eras_by_year_report.md").read_text(encoding="utf-8")
+    assert "## IEX Snapshot Availability" in report
+    assert "Truly missing eras with an IEX entity match: `2` / `3` (66.7%)" in report
 
     route_totals = {
         row["research_route"]: row for row in result["summary"]["research_route_totals"]

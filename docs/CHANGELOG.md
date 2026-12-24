@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- feat: include IEX snapshot availability in the truly-missing-eras gap analysis;
+  rebuild IEX entity enrichment and dead-ticker queues with recovered
+  `2026-11-06`–`2026-12-11` snapshots and `2026-12-23` (114 valid snapshots /
+  14,622 entity symbols / 1,451,489 rows; truly missing eras with IEX evidence
+  2,145 -> 2,208, unmatched 8,123 -> 8,060; priority queue 4,829 -> 4,808 rows).
+  `[CA][CDiP][KBT]`
+
 - feat: productize the snapshot-curation pipeline into `utils/nasdaq_symdir.py` and
   `utils/nasdaq_symdir_cik.py` with tests, add instrument-lane parent resolution
   (`utils/instrument_lane_resolution.py`, `utils/build_instrument_lane_resolution.py`),
