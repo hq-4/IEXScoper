@@ -35,7 +35,9 @@ def build_legacy_migration(
     by_era = {row["symbol_era_id"]: row for row in cohort}
     mapping = load_era_id_remap(remap_path) if remap_path else {}
     remap_counts: dict[str, int] = {}
-    overrides = _translate_rows(_read_csv(override_path), mapping, "overrides", remap_counts)
+    overrides = _translate_rows(
+        _read_csv(override_path), mapping, "overrides", remap_counts, current_ids=set(by_era)
+    )
     ledger = _translate_rows(_read_csv(ledger_path), mapping, "ledger", remap_counts)
     workplan_rows = _translate_rows(
         _read_csv(workplan_path) if workplan_path.exists() else [],
@@ -60,6 +62,7 @@ def _translate_rows(
     mapping: dict[str, str],
     label: str,
     counts: dict[str, int],
+    current_ids: set[str] | None = None,
 ) -> list[dict[str, str]]:
     """Translate legacy era ids; rows on vanished eras drop out with a count. [KBT]"""
     if not mapping:
@@ -69,6 +72,10 @@ def _translate_rows(
     for row in rows:
         era_id = row.get("symbol_era_id", "")
         if era_id not in mapping:
+            if label == "overrides" and current_ids and era_id in current_ids:
+                # Era segmented after the remap snapshot: the id is already current. [KBT]
+                out.append(row)
+                continue
             if label == "overrides":
                 raise ValueError(f"verified override on vanished era: {era_id}")
             vanished += 1

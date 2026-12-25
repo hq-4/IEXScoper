@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- fix: accept overrides whose era was segmented after the legacy remap snapshot
+  (`_translate_rows` current-cohort passthrough); retract the stale SOL#001 override and
+  stored facts left by the Dec SOL split; import wave batches 02/03 (49 verified; overrides
+  533 -> 581; verified identity 987 -> 1035; verified events 300 -> 348; priority queue
+  4,739 -> 4,691 eras / 25.54M -> 18.14M trade rows). `[CA][REH][KBT][CDiP]`
+
 - fix: gate the IEX instrument fund rules (`iex_product_hint`, `iex_latest_issuer`) to
   in-era snapshot confidences (new `IEX_ERA_HINT_CONFIDENCES`; optional
   `iex_entity_confidence` argument on `classify_instrument`), so a 2026 ETF/ETN reusing
