@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- feat: import wave batches 04/06/07/09/10 (124 verified overrides; overrides 581 -> 705;
+  verified identity 1,035 -> 1,159; verified events 348 -> 472; priority queue 4,691 -> 4,567
+  eras / 18.14M -> 10.63M trade rows; V3 stage 8ffd8769…; TCB left needs_manual_review).
+  `[CA][REH][KBT][CDiP]`
+
 - fix: accept overrides whose era was segmented after the legacy remap snapshot
   (`_translate_rows` current-cohort passthrough); retract the stale SOL#001 override and
   stored facts left by the Dec SOL split; import wave batches 02/03 (49 verified; overrides
