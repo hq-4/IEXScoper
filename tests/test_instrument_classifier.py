@@ -64,12 +64,39 @@ def test_iex_product_hint_precedence() -> None:
     assert classification.instrument_type == TYPE_FUND_OR_TRUST
 
 
+def test_iex_hint_ignored_outside_era_window() -> None:
+    # A 2026 ETF reusing a delisted operating company's ticker must not classify the old era.
+    classification = classify_instrument(
+        "SIX",
+        iex_product_hint="etf",
+        iex_latest_issuer="GLOBAL X MAGNIFICENT SIX ETF",
+        iex_entity_confidence="iex_current_symbol_only",
+    )
+    assert classification.instrument_type == "probable_operating_company"
+    in_era = classify_instrument(
+        "SIX",
+        iex_product_hint="etf",
+        iex_latest_issuer="GLOBAL X MAGNIFICENT SIX ETF",
+        iex_entity_confidence="iex_snapshot_overlap",
+    )
+    assert in_era.instrument_type == TYPE_FUND_OR_TRUST
+    assert in_era.instrument_reason == "iex_product_hint_fund_or_trust"
+
+
 def test_polars_expression_matches_scalar_precedence() -> None:
     frame = pl.DataFrame(
         {
-            "symbol": ["AACIW", "WFC-X", "RDS.A", "ABC"],
-            "iex_product_hint": ["etf", None, None, None],
-            "iex_latest_issuer": [None, None, None, None],
+            "symbol": ["AACIW", "WFC-X", "RDS.A", "ABC", "SIX", "SIX"],
+            "iex_product_hint": ["etf", None, None, None, "etf", "etf"],
+            "iex_latest_issuer": [None] * 6,
+            "iex_entity_confidence": [
+                "iex_snapshot_overlap",
+                "iex_snapshot_overlap",
+                "iex_snapshot_overlap",
+                "iex_snapshot_overlap",
+                "iex_current_symbol_only",
+                "iex_snapshot_removed_before_latest",
+            ],
         }
     )
     rows = frame.with_columns(instrument_type_expr().alias("instrument_type")).to_dicts()
@@ -78,4 +105,6 @@ def test_polars_expression_matches_scalar_precedence() -> None:
         TYPE_PREFERRED,
         TYPE_SHARE_CLASS,
         "probable_operating_company",
+        "probable_operating_company",
+        TYPE_FUND_OR_TRUST,
     ]

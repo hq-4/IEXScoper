@@ -7,6 +7,16 @@ import polars as pl
 
 FUND_PRODUCT_HINTS = ("etf", "etn", "fund_or_trust")
 
+# IEX entity hints describe the issuer of the symbol only when the snapshot match sits in the
+# era window. `iex_current_symbol_only` (and other out-of-window confidences) snapshots come
+# from a later reuse of the ticker (e.g. a 2026 ETF reusing a delisted operating company's
+# symbol) and must not classify the era.
+IEX_ERA_HINT_CONFIDENCES = (
+    "iex_snapshot_overlap",
+    "iex_snapshot_changed_during_window",
+    "iex_snapshot_removed_before_latest",
+)
+
 TYPE_FUND_OR_TRUST = "probable_fund_or_trust"
 TYPE_WARRANT = "probable_warrant"
 TYPE_UNIT = "probable_unit"
@@ -51,7 +61,11 @@ def classify_instrument(
     symbol: str | None,
     iex_product_hint: str | None = None,
     iex_latest_issuer: str | None = None,
+    iex_entity_confidence: str | None = None,
 ) -> InstrumentClassification:
+    if iex_entity_confidence is not None and iex_entity_confidence not in IEX_ERA_HINT_CONFIDENCES:
+        iex_product_hint = None
+        iex_latest_issuer = None
     product_hint = (iex_product_hint or "").lower()
     normalized_symbol = _normalize_symbol(symbol)
     issuer = iex_latest_issuer or ""
@@ -117,9 +131,13 @@ def _symbol_condition_exprs() -> dict[str, pl.Expr]:
     symbol = pl.col("symbol").fill_null("").str.to_uppercase()
     symbol_without_star = symbol.str.replace(r"\*$", "")
     symbol_len = symbol.str.len_chars()
+    iex_hint_in_era = pl.col("iex_entity_confidence").is_in(IEX_ERA_HINT_CONFIDENCES)
     return {
-        "fund": pl.col("iex_product_hint").is_in(FUND_PRODUCT_HINTS),
-        "issuer_fund": pl.col("iex_latest_issuer").fill_null("").str.contains(_FUND_ISSUER_PATTERN),
+        "fund": pl.col("iex_product_hint").is_in(FUND_PRODUCT_HINTS) & iex_hint_in_era,
+        "issuer_fund": (
+            pl.col("iex_latest_issuer").fill_null("").str.contains(_FUND_ISSUER_PATTERN)
+            & iex_hint_in_era
+        ),
         "warrant": _warrant_expr(symbol, symbol_len),
         "unit": symbol.str.contains(r"(^|[-. ])U$")
         | ((symbol_len >= 5) & symbol.str.ends_with("U"))
@@ -223,9 +241,7 @@ def _is_warrant(symbol: str) -> bool:
 
 
 def _is_unit(symbol: str) -> bool:
-    return (
-        symbol.endswith(("=", "-U", ".U", " U")) or (len(symbol) >= 5 and symbol.endswith("U"))
-    )
+    return symbol.endswith(("=", "-U", ".U", " U")) or (len(symbol) >= 5 and symbol.endswith("U"))
 
 
 def _is_right(symbol: str) -> bool:

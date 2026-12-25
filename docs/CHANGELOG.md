@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- fix: gate the IEX instrument fund rules (`iex_product_hint`, `iex_latest_issuer`) to
+  in-era snapshot confidences (new `IEX_ERA_HINT_CONFIDENCES`; optional
+  `iex_entity_confidence` argument on `classify_instrument`), so a 2026 ETF/ETN reusing
+  a delisted ticker no longer classifies the old operating-company era as
+  fund/trust; rebuild moves 1,283 `iex_current_symbol_only` rows back to
+  `probable_operating_company` (fund_or_trust 1,871 -> 588). Import the 69 verified
+  overrides left unimported by the 2026-12-23 wave (batches 01/05/08; overrides CSV
+  464 -> 533; verified identity 918 -> 987, verified events 231 -> 300; priority queue
+  4,808 -> 4,739 eras / 33.64M -> 25.54M trade rows), refresh the review-cohort
+  manifest for the enrichment-driven `instrument_type` changes (cohort digest
+  b5a985ad…), and update the migration test pins (533/296). `[CA][REH][KBT][CDiP]`
+
 - feat: include IEX snapshot availability in the truly-missing-eras gap analysis;
   rebuild IEX entity enrichment and dead-ticker queues with recovered
   `2026-11-06`–`2026-12-11` snapshots and `2026-12-23` (114 valid snapshots /
