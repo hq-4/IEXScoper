@@ -76,6 +76,10 @@ def test_symbol_variants_uppercases_input() -> None:
     assert symbol_variants("brk.b")[0] == "BRK.B"
 
 
+def test_symbol_variants_plus_preferred_maps_to_dollar() -> None:
+    assert symbol_variants("BAC+A") == ["BAC+A", "BAC+A", "BAC+A", "BAC+A", "BAC$A"]
+
+
 # --- snapshot parsing -------------------------------------------------------
 
 

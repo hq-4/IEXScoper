@@ -1,0 +1,117 @@
+symbol_era_id,symbol,lane_instrument,seed_instrument_type,instrument_reason
+ACGLP#001,ACGLP,preferred_depositary,probable_preferred,Arch Capital Group Ltd. - Depositary Shares Representing Interest in 5.25% Non-Cumulative Preferred Series E Shrs
+ACHL#001,ACHL,adr,"",Achilles Therapeutics plc - American Depositary Shares
+AEL-A#001,AEL-A,preferred_depositary,probable_preferred,"American Equity Investment Life Holding Company Depositary Shares, each representing a 1/1,000th interest in a share of 5.95% Fixed-Rate Reset Non-Cumulative Preferred Stock, Series A"
+AEL-B#001,AEL-B,preferred_depositary,probable_preferred,"American Equity Investment Life Holding Company Depositary Shares, each representing a 1/1,000th interest in a share of 6.625% Fixed-Rate Reset Non-Cumulative Preferred Stock, Series B"
+AHI#002,AHI,adr,"",Advanced Health Intelligence Ltd. - American Depositary Shares | Advanced Human Imaging Limited. - American Depositary Shares
+AIH#001,AIH,adr,"",Aesthetic Medical International Holdings Group Ltd. - American Depositary Shares
+ANPC#001,ANPC,adr,"","AnPac Bio-Medical Science Co., Ltd. - American Depositary Shares"
+ANTE#001,ANTE,adr,"","AirNet Technology Inc. - American Depositary Shares, each representing one ordinary shares | AirNet Technology Inc. - American Depositary Shares, each representing ten ordinary shares | AirNet Technology Inc. - Ordinary Share"
+APOP#002,APOP,adr,"",Cellect Biotechnology Ltd. - American Depositary Shares
+ASZ=#001,ASZ=,spac_unit,probable_unit,instrument_or_fund_review
+ATH-C#001,ATH-C,preferred_depositary,probable_preferred,"Athene Holding Ltd. Depositary Shares, each representing a 1/1,000th Interest in a Share of 6.375% Fixed-Rate Reset Perpetual Non-Cumulative Preference Shares, Series C"
+AVH#001,AVH,adr,"",Avianca Holdings S.A. American Depositary Shares (Each representing 8 preferred Shares)
+BDXA#001,BDXA,preferred_depositary,probable_preferred,"Becton, Dickinson and Company Depositary Shares, each Representing a 1/20th Interest in a Share of 6.125% Mandatory Convertible Preferred Stock, Series A, $1.00 par value"
+BDXB#001,BDXB,preferred_depositary,probable_preferred,"Becton, Dickinson and Company Depositary Shares, each Representing a 1/20th Interest in a Share of 6.00% Mandatory Convertible Preferred Stock, Series B"
+BEDU#001,BEDU,adr,"","Bright Scholar Education Holdings Limited American Depositary Shares, each  representing four Class A Ordinary Share | Bright Scholar Education Holdings Limited American Depositary Shares, each  representing one Class A Ordinary Share"
+BFT+#001,BFT+,spac_warrant,probable_warrant,instrument_or_fund_review
+BVXV#001,BVXV,adr,"",BiondVax Pharmaceuticals Ltd. - American Depositary Shares
+CBH#002,CBH,closed_end_fund,probable_fund_or_trust,AllianzGI Convertible & Income 2024 Target Term Fund Common Shares of Beneficial Interest | Virtus AllianzGI Convertible & Income 2024 Target Term Fund Common Shares of Beneficial Interest | Virtus Convertible & Income 2024 Target Term Fund Common Shares of Beneficial Interest
+CCIV+#001,CCIV+,spac_warrant,probable_warrant,instrument_or_fund_review
+CCIV=#001,CCIV=,spac_unit,probable_unit,instrument_or_fund_review
+CEQP-#001,CEQP-,preferred_depositary,probable_preferred,Crestwood Equity Partners LP Preferred Units representing limited partner interests
+CHN#001,CHN,closed_end_fund,probable_fund_or_trust,"China Fund, Inc. (The) Common Stock"
+CIU#001,CIU,etf,probable_fund_or_trust,iShares Intermediate Credit Bond ETF
+CPUH=#001,CPUH=,spac_unit,probable_unit,instrument_or_fund_review
+CSJ#001,CSJ,etf,probable_fund_or_trust,iShares 1-3 Year Credit Bond ETF
+CTK#001,CTK,adr,"","CooTek (Cayman) Inc. American Depositary Shares, each representing 50 Class A Ordinary Shares"
+CVII=#001,CVII=,spac_unit,probable_unit,instrument_or_fund_review
+DCM#001,DCM,adr,"","NTT DOCOMO, Inc American Depositary Shares"
+DGAZ#001,DGAZ,etn,probable_fund_or_trust,VelocityShares 3X Inverse Natural Gas ETN linked to the S&P GSCI Natural Gas INdex Excess Return
+DSLV#001,DSLV,etn,probable_fund_or_trust,Credit Suisse AG - VelocityShares 3x Inverse Silver ETN | VelocityShares 3x Inverse Silver ETN
+EBR.B#001,EBR.B,adr,"",Centrais Electricas Brasileiras S.A.- Eletrobr?!s American Depositary Shares (Each representing one Preferred Share)
+EDOC#001,EDOC,etf,probable_fund_or_trust,Global X Telemedicine & Digital Health ETF
+ELWS#001,ELWS,adr,"","Earlyworks Co., Ltd. - American Depositary Shares"
+ENX#001,ENX,closed_end_fund,probable_fund_or_trust,"Eaton Vance New York Municipal Bond Fund Common Shares of Beneficial Interest, $.01 par value"
+EOCC#001,EOCC,adr,"",Enel Generacion Chile S.A. American Depositary Shares (Each representing 30 shares of Common Stock)
+ERYP#001,ERYP,adr,"",Erytech Pharma S.A. - American Depositary Shares
+ETM##001,ETM#,operating_company,"",instrument_or_fund_review
+ETP-D#001,ETP-D,preferred_depositary,probable_preferred,Energy Transfer Operating L.P. 7.625% Series D Fixed-to-Floating Rate Cumulative Redeemable Perpetual Preferred Units
+ETP-E#001,ETP-E,preferred_depositary,probable_preferred,"Energy Transfer Operating, L.P. Series E Fixed-to-Floating Rate Cumulative Redeemable Perpetual Preferred Units"
+EXTO#001,EXTO,adr,"","Almacenes Exito S.A. American Depositary Share, each representing eight (8) Common Shares"
+FCAX=#001,FCAX=,spac_unit,probable_unit,instrument_or_fund_review
+FHL#001,FHL,adr,"",Futu Holdings Limited - American Depositary Shares
+FIVG#001,FIVG,etf,probable_fund_or_trust,Defiance Next Gen Connectivity ETF
+FRC-I#001,FRC-I,preferred_depositary,probable_preferred,"FIRST REPUBLIC BANK Depositary Shares, each representing a 1/40th interest in a share of 5.50% Noncumulative Perpetual Series I Preferred Stock, par value $0.01 per share"
+FRC-J#001,FRC-J,preferred_depositary,probable_preferred,"FIRST REPUBLIC BANK Depositary Shares, Each Representing a 1/40th Interest in a Share of 4.70% Noncumulative Perpetual Series J Preferred Stock"
+FRC-K#001,FRC-K,preferred_depositary,probable_preferred,"FIRST REPUBLIC BANK Depositary Shares, Each Representing a 1/40th Interest in a Share of 4.125% Noncumulative Perpetual Series K Preferred Stock"
+FRC-L#001,FRC-L,preferred_depositary,probable_preferred,"FIRST REPUBLIC BANK Depositary Shares, Each Representing a 1/40th Interest in a Share of 4.250% Noncumulative Perpetual Series L Preferred Stock"
+FRC-M#001,FRC-M,preferred_depositary,probable_preferred,"FIRST REPUBLIC BANK Depositary Shares, each representing a 1/40th interest in a share of 4.000% Noncumulative Perpetual Series M Preferred Stock"
+FRC-N#001,FRC-N,preferred_depositary,probable_preferred,"First Republic Bank Depositary Shares, Each Representing a 1/40th Interest in a Share of 4.500% Noncumulative Perpetual Series N Preferred Stock"
+FWP#001,FWP,adr,"",Forward Pharma A/S - American Depositary Shares
+GIM#001,GIM,closed_end_fund,probable_fund_or_trust,"Templeton Global Income Fund, Inc. Common Stock"
+GNFT#001,GNFT,adr,"",GENFIT S.A. - American Depositary Shares
+HBANO#001,HBANO,preferred_depositary,probable_preferred,Huntington Bancshares Incorporated - Depositary Shares
+HIE#001,HIE,closed_end_fund,probable_fund_or_trust,Miller/Howard High Income Equity Fund Common Shares of Beneficial Interest
+HNW#001,HNW,closed_end_fund,probable_fund_or_trust,"Pioneer Diversified High Income Fund, Inc. | Pioneer Diversified High Income Trust Pioneer Diversified High Income Trust Common Shares of Beneficial Interest"
+INSI#001,INSI,closed_end_fund,probable_fund_or_trust,Insight Select Income Fund
+IPOE+#001,IPOE+,spac_warrant,probable_warrant,instrument_or_fund_review
+IPOF+#001,IPOF+,spac_warrant,probable_warrant,instrument_or_fund_review
+IPOF=#001,IPOF=,spac_unit,probable_unit,instrument_or_fund_review
+IRBO#001,IRBO,etf,probable_fund_or_trust,iShares Robotics and Artificial Intelligence ETF | iShares Robotics and Artificial Intelligence Multisector ETF
+JEQ#003,JEQ,closed_end_fund,probable_fund_or_trust,"Aberdeen Japan Equity Fund, Inc.  Common Stock | abrdn Japan Equity Fund, Inc. Common Stock"
+JPI#002,JPI,closed_end_fund,probable_fund_or_trust,Nuveen Preferred and Income Term Fund Common Shares of Beneficial Interest
+KTOV#003,KTOV,adr,"",Kitov Pharma Ltd. - American Depositary Shares | Kitov Pharmaceuticals Holdings Ltd. - American Depositary Shares
+KUKE#001,KUKE,adr,"","Kuke Music Holding Limited American Depositary Shares, each representing one Ordinary Share"
+LAIX#001,LAIX,adr,"","LAIX Inc. American Depositary Shares, each  representing one Class A Ordinary Share"
+LIZI#001,LIZI,adr,"",LIZHI INC. - American Depositary Shares
+MDGS#002,MDGS,adr,"",Medigus Ltd. - American Depositary Share | Medigus Ltd. - American Depositary Shares
+MHN#004,MHN,closed_end_fund,probable_fund_or_trust,"Blackrock MuniHoldings New York Quality Fund, Inc. Common Stock"
+MIO#001,MIO,closed_end_fund,probable_fund_or_trust,"Pioneer Municipal High Income Opportunities Fund, Inc. Common Stock"
+MPEL#001,MPEL,adr,"",Melco Crown Entertainment Limited - American depositary shares each representing three ordinary shares
+MTP#006,MTP,adr,"",Midatech Pharma PLC - American Depositary Shares
+MUE#001,MUE,closed_end_fund,probable_fund_or_trust,"Blackrock MuniHoldings Quality Fund II, Inc. Common Stock"
+NDP#001,NDP,closed_end_fund,probable_fund_or_trust,"Tortoise Energy Independence Fund, Inc. Common Stock"
+NGA+#001,NGA+,spac_warrant,probable_warrant,instrument_or_fund_review
+NQ#001,NQ,adr,"","NQ Mobile Inc. American Depositary Shares, each representing five Class A common shares"
+NRZ-C#001,NRZ-C,preferred_depositary,probable_preferred,New Residential Investment Corp. 6.375% Series C Fixed-to-Floating Rate Cumulative Redeemable Preferred Stock
+NS-B#001,NS-B,preferred_depositary,probable_preferred,Nustar Energy L.P. 7.625% Series B Fixed-to-Floating Rate Cumulative Redeemable Perpetual Preferred Units representing limited partner interests
+NYCB-A#001,NYCB-A,preferred_depositary,probable_preferred,"New York Community Bancorp, Inc. Depositary shares, each representing a 1/40th interest in a share of Fixed-to-Floating Rate Series A Noncumulative Perpetual Preferred Stock"
+NYMTM#001,NYMTM,preferred_depositary,probable_preferred,"New York Mortgage Trust, Inc. - 7.875% Series E Fixed-to-Floating Rate Cumulative Redeemable Preferred Stock"
+NYMTN#001,NYMTN,preferred_depositary,probable_preferred,"New York Mortgage Trust, Inc. - 8.00% Series D Fixed-to-Floating Rate Cumulative Redeemable Preferred Stock"
+OIBR.C#001,OIBR.C,adr,"","Oi S.A. American Depositary Shares, (Each representing 1 Common Share)"
+PACWP#001,PACWP,preferred_depositary,probable_preferred,"PacWest Bancorp - Depositary Shares Each Representing a 1/40th Interest in a Share of 7.75% Fixed Rate Non-Cumulative Perpetual Preferred Stock, Series A"
+PARAP#001,PARAP,preferred_depositary,probable_preferred,Paramount Global - 5.75% Series A Mandatory Convertible Preferred Stock
+PBCTP#001,PBCTP,preferred_depositary,probable_preferred,"People's United Financial, Inc. - Perpetual Preferred Series A Fixed-to-floating Rate"
+PCK#004,PCK,closed_end_fund,probable_fund_or_trust,Pimco California Municipal Income Fund II Common Shares of Beneficial Interest
+PEI-C#002,PEI-C,preferred_depositary,probable_preferred,Pennsylvania Real Estate Investment Trust 7.20% Series C Cumulative Redeemable Perpetual Preferred Shares
+PMF#003,PMF,closed_end_fund,probable_fund_or_trust,PIMCO Municipal Income Fund Common Stock
+PMX#001,PMX,closed_end_fund,probable_fund_or_trust,PIMCO Municipal Income Fund III Common Shares of Beneficial Interest
+PSTH=#001,PSTH=,spac_unit,probable_unit,instrument_or_fund_review
+PT#001,PT,adr,"",Pintec Technology Holdings Limited - American Depositary Shares
+PZC#003,PZC,closed_end_fund,probable_fund_or_trust,PIMCO California Municipal Income Fund III Common Shares of Beneficial Interest
+REDU#001,REDU,adr,"",RISE Education Cayman Ltd - American Depositary Shares
+RTL#002,RTL,reit,"","Pacer Benchmark Retail Real Estate SCTR ETF | The Necessity Retail REIT, Inc. - Class A Common Stock"
+RYB#001,RYB,adr,"","RYB Education, Inc. American depositary shares, each representing one Class A ordinary share"
+RYT#001,RYT,etf,probable_fund_or_trust,Guggenheim S&P 500 Equal Weight Technology ETF | Invesco S&P 500 Equal Weight Technology ETF | PowerShares S&P 500 Equal Weight Technology Portfolio
+SBNYP#001,SBNYP,preferred_depositary,probable_preferred,"Signature Bank - Depositary shares, each representing a 1/40th ownership interest in a share of 5.000% Noncumulative Perpetual Series A Preferred Stock"
+SCE-J#002,SCE-J,preferred_depositary,probable_preferred,Southern California Edison Company 5.375% Fixed-to-Floating Rate Trust Preference Securities
+SIVBP#001,SIVBP,preferred_depositary,probable_preferred,"SVB Financial Group - Depositary Shs each representing a 1/40th interest in a share of 5.25% Fixed-Rate Non-Cumulative Perpetual Preferred Stock, Series A"
+SNV-D#001,SNV-D,preferred_depositary,probable_preferred,"Synovus Financial Corp. Fixed-to-Floating Rate Non-Cumulative Perpetual Preferred Stock, Series D Liquation Preference $25.00 per Share"
+SNV-E#001,SNV-E,preferred_depositary,probable_preferred,"Synovus Financial Corp. 5.875% Fixed-Rate Reset Non-Cumulative Perpetual Preferred Stock, Series E"
+SPLG#001,SPLG,etf,probable_fund_or_trust,SPDR Portfolio S&P 500 ETF | SPDR Series Trust SPDR Portfolio Large Cap ETF
+STPK+#001,STPK+,spac_warrant,probable_warrant,instrument_or_fund_review
+TBC#001,TBC,corporate_debt,"",AT&T Inc. 5.625% Global Notes due 2067
+TCTM#001,TCTM,adr,"",TCTM Kids IT Education Inc. - American Depositary Shares
+TEAF#001,TEAF,closed_end_fund,probable_fund_or_trust,Ecofin Sustainable and Social Impact Term Fund | Tortoise Essential Assets Income Term Fund Common Shares of Beneficial Interest
+TEDU#001,TEDU,adr,"","Tarena International, Inc. - American Depositary Shares"
+TICC#001,TICC,closed_end_fund,probable_fund_or_trust,TICC Capital Corp. - Closed End Fund
+TVIX#001,TVIX,etn,probable_fund_or_trust,Credit Suisse AG - VelocityShares Daily 2x VIX Short Term ETN | VelocityShares Daily 2x VIX Short Term ETN
+UGAZ#001,UGAZ,etn,probable_fund_or_trust,VelocityShares 3X Long Natural Gas ETN linked to the S&P GSCI Natural Gas Index Excess Return
+VACC#001,VACC,adr,"",Vaccitech plc - American Depositary Shares
+VER-F#001,VER-F,preferred_depositary,probable_preferred,"VEREIT, Inc. 6.70% Series F Cumulative Redeemable Preferred Stock"
+VJET#001,VJET,adr,"","voxeljet AG - American Depositary Shares | voxeljet AG American Depositary Shares, each representing one-fifth of an ordinary share/"
+VXXB#001,VXXB,etn,probable_fund_or_trust,iPath Series B S&P 500 VIX Short-Term Futures ETN
+WBAI#001,WBAI,adr,"","500.com Limited American Depositary Shares, each representing 10 Class A shares"
+WTFCP#001,WTFCP,preferred_depositary,probable_preferred,"Wintrust Financial Corporation - Depositary Shares, Each Representing a 1/1,000th Interest in a Share of 6.875% Fixed-Rate Reset Non-Cumulative Perpetual Preferred Stock, Series E"
+XRF#001,XRF,adr,"","China Rapid Finance Limited American Depositary Shares | China Rapid Finance Limited American Depositary Shares, each representing one Class A Ordinary Share"

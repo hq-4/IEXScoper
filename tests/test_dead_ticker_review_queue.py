@@ -64,7 +64,7 @@ def test_build_dead_ticker_review_queue_classifies_evidence_and_hints(tmp_path: 
 
     # Canonical V3 store columns: present even for eras the legacy CSV never covered.
     assert rows["AACIU#001"]["canonical_identity_tier"] == "openfigi_asserted"
-    assert rows["AACIU#001"]["canonical_identity_instrument"] == "fund_etf"
+    assert rows["AACIU#001"]["canonical_identity_instrument"] == "unit"
     assert rows["AACIU#001"]["canonical_identity_usable_default"] is True
     assert rows["AACIW#001"]["canonical_identity_tier"] is None
     # No canonical fact at all (vs. a present-but-unusable one) leaves this null, not False.
@@ -82,7 +82,7 @@ def _write_canonical_facts(fact_root: Path) -> None:
             "issuer": "Some Fund Trust",
             "entity_id": "F42",
             "evidence_method": "openfigi_symbol_identity",
-            "instrument": "fund_etf",
+            "instrument": "unit",
             "flags": [],
         }
     ]

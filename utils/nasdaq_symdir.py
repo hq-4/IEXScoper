@@ -143,12 +143,14 @@ def discover_snapshots(root: Path) -> list[Snapshot]:
 def symbol_variants(symbol: str) -> list[str]:
     """Candidate spellings a symbol may take in directory snapshots.
 
-    NasdaqTrader encodes dot share-classes as ``BRK.B`` and hyphen classes as ``-``/
-    ``$``; each directory edition is inconsistent, so a symbol is tried under all four
-    spellings when matching.
+    NasdaqTrader encodes dot share-classes as ``BRK.B`` and hyphen classes as ``-``/\n    ``$``; preferred classes that IEX writes as ``+`` (``BAC+A``) appear in NYSE
+    otherlisted rows as ``BAC$A``. Try each documented spelling rather than guessing.
     """
     sym = symbol.strip().upper()
-    return [sym, sym.replace(".", "/"), sym.replace(".", "-"), sym.replace("-", "$")]
+    variants = [sym, sym.replace(".", "/"), sym.replace(".", "-"), sym.replace("-", "$")]
+    if "+" in sym:
+        variants.append(sym.replace("+", "$"))
+    return variants
 
 
 def match_symbol_era(

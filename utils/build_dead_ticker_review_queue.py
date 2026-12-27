@@ -26,6 +26,7 @@ from utils.dead_ticker_review_schema import (
     DEFAULT_SEC_ERAS_PATH,
     REVIEW_COLUMNS,
 )
+from utils.build_lane_instrument_seeds import DEFAULT_OUTPUT_PATH as DEFAULT_LANE_SEEDS_PATH
 from utils.era_id_remap import DEFAULT_REMAP_PATH, load_era_id_remap, remap_frame
 from utils.instrument_classifier import (
     instrument_hint_expr,
@@ -53,6 +54,7 @@ class DeadTickerReviewConfig:
     resolution_ledger_path: Path = DEFAULT_RESOLUTION_LEDGER_PATH
     fact_root: Path = DEFAULT_FACT_ROOT
     era_remap_path: Path | None = None
+    lane_seeds_path: Path | None = DEFAULT_LANE_SEEDS_PATH
 
 
 def main() -> int:
@@ -68,8 +70,14 @@ def main() -> int:
         default=str(DEFAULT_REMAP_PATH),
         help="Old-to-new era id remap CSV; applied to legacy override/ledger inputs when present.",
     )
+    parser.add_argument(
+        "--lane-seeds-path",
+        default=str(DEFAULT_LANE_SEEDS_PATH),
+        help="Curated instrument-lane classification seeds CSV (`--lane-seeds-path ''` disables).",
+    )
     args = parser.parse_args()
     remap_path = Path(args.era_remap_path)
+    lane_path = Path(args.lane_seeds_path) if args.lane_seeds_path else None
     config = DeadTickerReviewConfig(
         sec_eras_path=Path(args.sec_eras_path),
         iex_eras_path=Path(args.iex_eras_path),
@@ -78,6 +86,7 @@ def main() -> int:
         resolution_ledger_path=Path(args.resolution_ledger_path),
         fact_root=Path(args.fact_root),
         era_remap_path=remap_path if remap_path.exists() else None,
+        lane_seeds_path=lane_path if lane_path and lane_path.exists() else None,
     )
     setup_logging(str(config.output_root / "dead_ticker_review.jsonl"))
     result = build_dead_ticker_review_queue(config)
@@ -104,12 +113,16 @@ def build_dead_ticker_review_queue(config: DeadTickerReviewConfig) -> dict[str, 
     remap_stats = apply_era_remap(config, overrides, ledger)
     overrides, ledger = remap_stats["overrides_frame"], remap_stats["ledger_frame"]
     canonical = load_canonical_facts_for_review(config.fact_root)
-    queue = build_queue(
+    lane_seeds = load_lane_seeds(config.lane_seeds_path)
+    frame = (
         sec.join(iex, on="symbol_era_id", how="left")
         .join(overrides, on="symbol_era_id", how="left")
         .join(ledger, on="symbol_era_id", how="left")
         .join(canonical, on="symbol_era_id", how="left")
     )
+    if lane_seeds is not None:
+        frame = frame.join(lane_seeds, on="symbol_era_id", how="left")
+    queue = build_queue(frame)
     summary = build_summary(config, queue)
     summary["era_id_remap"] = remap_stats["summary"]
     write_outputs(config.output_root, summary, queue)
@@ -183,12 +196,24 @@ def build_queue(frame: pl.DataFrame) -> pl.DataFrame:
             "iex_entity_confidence",
         ],
     )
+    use_canonical = {
+        "canonical_identity_instrument",
+        "canonical_identity_tier",
+        "canonical_identity_contested",
+    } <= set(frame.columns)
+    use_lane = "seed_instrument_type" in frame.columns
     return (
         frame.filter(pl.col("source_classification").is_in(DEAD_REVIEW_CLASSES))
         .with_columns(
-            instrument_hint_expr().alias("instrument_hint"),
-            instrument_type_expr().alias("instrument_type"),
-            instrument_reason_expr().alias("instrument_reason"),
+            instrument_hint_expr(use_canonical=use_canonical, use_lane=use_lane).alias(
+                "instrument_hint"
+            ),
+            instrument_type_expr(use_canonical=use_canonical, use_lane=use_lane).alias(
+                "instrument_type"
+            ),
+            instrument_reason_expr(use_canonical=use_canonical, use_lane=use_lane).alias(
+                "instrument_reason"
+            ),
             evidence_status_expr().alias("identity_evidence_status"),
         )
         .with_columns(
@@ -202,6 +227,20 @@ def build_queue(frame: pl.DataFrame) -> pl.DataFrame:
         .select(REVIEW_COLUMNS)
         .sort(["review_priority", "trade_rows", "symbol"], descending=[False, True, False])
     )
+
+
+def load_lane_seeds(path: Path | None) -> pl.DataFrame | None:
+    if path is None or not path.exists():
+        return None
+    seeds = pl.read_csv(path, infer_schema_length=0).select(
+        "symbol_era_id", "seed_instrument_type"
+    )
+    duplicates = seeds.group_by("symbol_era_id").len().filter(pl.col("len") > 1)
+    if duplicates.height:
+        raise ValueError(
+            f"duplicate lane seed symbol_era_id values: {duplicates['symbol_era_id'].to_list()}"
+        )
+    return seeds
 
 
 def require_columns(frame: pl.DataFrame, columns: list[str]) -> None:
@@ -273,9 +312,10 @@ def build_summary(config: DeadTickerReviewConfig, queue: pl.DataFrame) -> dict[s
         "limitations": [
             "This queue classifies ticker-era review targets; it does not prove issuer identity.",
             "Current SEC/IEX evidence can be stale or reused for historical eras.",
-            "instrument_hint/instrument_type/research_route are first-pass regex heuristics from "
-            "ticker syntax and IEX hints only; canonical_identity_instrument is the OpenFIGI "
-            "authoritative classification and should be preferred when both are present.",
+            "instrument_hint/instrument_type/research_route use a usable canonical OpenFIGI "
+            "instrument class first, then curated instrument-lane security-description seeds, "
+            "then ticker syntax and in-era IEX hints; canonical_identity_instrument stays the "
+            "authoritative class and should be preferred when both are present.",
             "historical_identity_status/resolution_workflow_status reflect the legacy manual "
             "override CSV and resolution ledger only; canonical_identity_tier reflects the current "
             "confidence-tiered data/resolution/identity_facts.jsonl store (verified > corroborated "

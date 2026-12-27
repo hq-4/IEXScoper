@@ -11,6 +11,8 @@ from utils.instrument_classifier import (
     TYPE_UNKNOWN,
     TYPE_WARRANT,
     classify_instrument,
+    instrument_hint_expr,
+    instrument_reason_expr,
     instrument_type_expr,
 )
 
@@ -108,3 +110,72 @@ def test_polars_expression_matches_scalar_precedence() -> None:
         "probable_operating_company",
         TYPE_FUND_OR_TRUST,
     ]
+
+
+def test_canonical_openfigi_instrument_overrides_common_symbol() -> None:
+    classification = classify_instrument(
+        "TVIX", canonical_instrument="fund_etf", canonical_usable=True
+    )
+    assert classification.instrument_type == TYPE_FUND_OR_TRUST
+    assert classification.instrument_reason == "canonical_openfigi_instrument"
+    ignored = classify_instrument(
+        "TVIX", canonical_instrument="fund_etf", canonical_usable=False
+    )
+    assert ignored.instrument_type == "probable_operating_company"
+
+
+def test_lane_instrument_type_overrides_heuristic() -> None:
+    classification = classify_instrument(
+        "TVIX", lane_instrument_type=TYPE_FUND_OR_TRUST
+    )
+    assert classification.instrument_type == TYPE_FUND_OR_TRUST
+    assert classification.instrument_reason == "lane_security_description"
+    # Non-type lane values (ADR, REIT, corporate debt) never override the heuristic.
+    assert classify_instrument("ACHL", lane_instrument_type="").instrument_type == (
+        "probable_operating_company"
+    )
+
+
+def test_canonical_and_lane_polars_expressions() -> None:
+    frame = pl.DataFrame(
+        {
+            "symbol": ["TVIX", "SPLG", "AAA", "BBB", "CCC", "DDD"],
+            "iex_product_hint": [None] * 6,
+            "iex_latest_issuer": [None] * 6,
+            "iex_entity_confidence": ["iex_snapshot_overlap"] * 6,
+            "canonical_identity_instrument": [
+                None,
+                None,
+                "fund_etf",
+                "fund_etf",
+                "fund_etf",
+                "warrant",
+            ],
+            "canonical_identity_tier": [
+                None,
+                None,
+                "corroborated",
+                "openfigi_asserted",
+                "openfigi_asserted",
+                "corroborated",
+            ],
+            "canonical_identity_contested": [None, None, None, True, False, None],
+            "seed_instrument_type": [TYPE_FUND_OR_TRUST, "", "", "", "", ""],
+        }
+    )
+    rows = frame.with_columns(
+        instrument_type_expr(use_canonical=True, use_lane=True).alias("instrument_type"),
+        instrument_reason_expr(use_canonical=True, use_lane=True).alias("instrument_reason"),
+        instrument_hint_expr(use_canonical=True, use_lane=True).alias("instrument_hint"),
+    ).to_dicts()
+    assert [row["instrument_type"] for row in rows] == [
+        TYPE_FUND_OR_TRUST,  # lane seed
+        "probable_operating_company",  # empty seed
+        TYPE_FUND_OR_TRUST,  # corroborated canonical
+        "probable_operating_company",  # contested canonical ignored
+        TYPE_FUND_OR_TRUST,  # non-contested openfigi_asserted canonical
+        TYPE_WARRANT,  # canonical warrant
+    ]
+    assert rows[0]["instrument_reason"] == "lane_security_description"
+    assert rows[2]["instrument_reason"] == "canonical_openfigi_instrument"
+    assert rows[5]["instrument_hint"] == TYPE_WARRANT

@@ -7,6 +7,10 @@ from typing import Any
 
 import polars as pl
 
+from utils.issuer_name_agreement import (
+    build_form25_reference_names,
+    issuer_names_agree,
+)
 from utils.probe_event_catalog_coverage import normalize_issuer_name
 from utils.resolution_v2_schema import fingerprint, prepare_fact
 
@@ -168,19 +172,15 @@ def apply_corroboration(
 def _corroboration_label(
     fact: dict[str, Any], form25_names: dict[str, str], sec_names: dict[str, str]
 ) -> str:
-    figi_name = normalize_issuer_name(fact.get("issuer"))
+    issuer = fact.get("issuer")
     form25_name = form25_names.get(fact["symbol_era_id"])
     if form25_name:
-        return (
-            "form25_agree" if normalize_issuer_name(form25_name) == figi_name else "form25_conflict"
-        )
+        agree, _ = issuer_names_agree(issuer, form25_name)
+        return "form25_agree" if agree else "form25_conflict"
     sec_name = sec_names.get(fact["symbol_era_id"])
     if sec_name:
-        return (
-            "sec_name_agree"
-            if normalize_issuer_name(sec_name) == figi_name
-            else "sec_name_conflict"
-        )
+        agree, _ = issuer_names_agree(issuer, sec_name)
+        return "sec_name_agree" if agree else "sec_name_conflict"
     return "uncorroborated"
 
 
@@ -204,11 +204,8 @@ def _figi_lookup(figi_map: pl.DataFrame) -> dict[str, list[dict[str, Any]]]:
 
 
 def _form25_names_by_era(matches: pl.DataFrame) -> dict[str, str]:
-    names: dict[str, str] = {}
-    for row in matches.iter_rows(named=True):
-        if row["source"] == "sec_form25" and row.get("catalog_name"):
-            names.setdefault(row["symbol_era_id"], str(row["catalog_name"]))
-    return names
+    """Filtered Form 25 reference names (`catalog_issuer` preferred, descriptions dropped)."""
+    return build_form25_reference_names(matches)
 
 
 def _disambiguate(entries: list[dict[str, Any]], form25_name: str | None) -> dict[str, Any] | None:

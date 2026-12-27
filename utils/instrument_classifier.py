@@ -38,6 +38,47 @@ REASON_PREFERRED_SUFFIX = "symbol_preferred_suffix"
 REASON_DOT_SHARE_CLASS = "dot_share_class_suffix"
 REASON_COMMON_SYMBOL = "common_stock_symbol"
 REASON_AMBIGUOUS_SYMBOL = "ambiguous_symbol_pattern"
+REASON_CANONICAL_INSTRUMENT = "canonical_openfigi_instrument"
+REASON_LANE_DESCRIPTION = "lane_security_description"
+
+# OpenFIGI's authoritative per-era instrument class (`canonical_identity_instrument`, joined
+# from the usable canonical identity fact) overrides the symbol regex heuristic. Only classes
+# that map onto one of the classifier's types are listed; equity/ADR/REIT classes leave the
+# heuristic's operating-company answer untouched.
+CANONICAL_INSTRUMENT_TYPES = {
+    "fund_etf": TYPE_FUND_OR_TRUST,
+    "warrant": TYPE_WARRANT,
+    "unit": TYPE_UNIT,
+    "right": TYPE_RIGHT,
+    "probable_share_class": TYPE_SHARE_CLASS,
+    "probable_preferred": TYPE_PREFERRED,
+    "preferred": TYPE_PREFERRED,
+}
+
+# Curated instrument-lane security descriptions (`data/instrument_lane/lane_instrument_seeds.csv`)
+# map lane buckets onto the same types for eras that have no OpenFIGI identity fact at all
+# (e.g. TVIX, SPLG, UGAZ — delisted ETNs/ETFs that the 2026 IEX snapshot no longer lists).
+LANE_INSTRUMENT_TYPES = {
+    "etn": TYPE_FUND_OR_TRUST,
+    "etf": TYPE_FUND_OR_TRUST,
+    "closed_end_fund": TYPE_FUND_OR_TRUST,
+    "spac_warrant": TYPE_WARRANT,
+    "spac_unit": TYPE_UNIT,
+    "preferred_depositary": TYPE_PREFERRED,
+}
+
+VALID_INSTRUMENT_TYPES = frozenset(
+    {
+        TYPE_FUND_OR_TRUST,
+        TYPE_WARRANT,
+        TYPE_UNIT,
+        TYPE_RIGHT,
+        TYPE_PREFERRED,
+        TYPE_SHARE_CLASS,
+        TYPE_OPERATING_COMPANY,
+        TYPE_UNKNOWN,
+    }
+)
 
 _FUND_ISSUER_PATTERN = r"(?i)\b(etf|etn|fund|trust|portfolio|index|pref)\b"
 _PREFERRED_SUFFIX_PATTERN = (
@@ -62,7 +103,18 @@ def classify_instrument(
     iex_product_hint: str | None = None,
     iex_latest_issuer: str | None = None,
     iex_entity_confidence: str | None = None,
+    canonical_instrument: str | None = None,
+    canonical_usable: bool = True,
+    lane_instrument_type: str | None = None,
 ) -> InstrumentClassification:
+    canonical_type = (
+        canonical_instrument_type(canonical_instrument) if canonical_usable else ""
+    )
+    if canonical_type:
+        return _classification(canonical_type, REASON_CANONICAL_INSTRUMENT)
+    lane_type = lane_instrument_type if lane_instrument_type in LANE_INSTRUMENT_TYPES.values() else ""
+    if lane_type:
+        return _classification(lane_type, REASON_LANE_DESCRIPTION)
     if iex_entity_confidence is not None and iex_entity_confidence not in IEX_ERA_HINT_CONFIDENCES:
         iex_product_hint = None
         iex_latest_issuer = None
@@ -89,24 +141,34 @@ def classify_instrument(
     return _classification(TYPE_UNKNOWN, REASON_AMBIGUOUS_SYMBOL)
 
 
-def instrument_type_expr() -> pl.Expr:
-    return _instrument_expr("type")
+def canonical_instrument_type(canonical_instrument: str | None) -> str:
+    """Map an OpenFIGI canonical instrument class onto the classifier's type vocabulary."""
+    return CANONICAL_INSTRUMENT_TYPES.get(str(canonical_instrument or ""), "")
 
 
-def instrument_hint_expr() -> pl.Expr:
-    return _instrument_expr("hint")
+def lane_instrument_type(lane_bucket: str | None) -> str:
+    """Map an instrument-lane bucket (`etn`, `spac_warrant`, ...) onto a classifier type."""
+    return LANE_INSTRUMENT_TYPES.get(str(lane_bucket or ""), "")
 
 
-def instrument_reason_expr() -> pl.Expr:
-    return _instrument_expr("reason")
+def instrument_type_expr(use_canonical: bool = False, use_lane: bool = False) -> pl.Expr:
+    return _instrument_expr("type", use_canonical=use_canonical, use_lane=use_lane)
 
 
-def _instrument_expr(field: str) -> pl.Expr:
+def instrument_hint_expr(use_canonical: bool = False, use_lane: bool = False) -> pl.Expr:
+    return _instrument_expr("hint", use_canonical=use_canonical, use_lane=use_lane)
+
+
+def instrument_reason_expr(use_canonical: bool = False, use_lane: bool = False) -> pl.Expr:
+    return _instrument_expr("reason", use_canonical=use_canonical, use_lane=use_lane)
+
+
+def _instrument_expr(field: str, use_canonical: bool = False, use_lane: bool = False) -> pl.Expr:
     conditions = _symbol_condition_exprs()
     values = _field_values(field)
     issuer_fund_value = values["issuer_fund"] if field == "reason" else values["fund"]
 
-    return (
+    expr = (
         pl.when(conditions["fund"])
         .then(pl.lit(values["fund"]))
         .when(conditions["warrant"])
@@ -124,6 +186,51 @@ def _instrument_expr(field: str) -> pl.Expr:
         .when(conditions["common"])
         .then(pl.lit(values["operating"]))
         .otherwise(pl.lit(values["unknown"]))
+    )
+    if use_lane:
+        lane_type = pl.col("seed_instrument_type").fill_null("")
+        lane_active = lane_type.is_in(list(LANE_INSTRUMENT_TYPES.values()))
+        expr = (
+            pl.when(lane_active)
+            .then(_type_value_expr(field, lane_type, REASON_LANE_DESCRIPTION))
+            .otherwise(expr)
+        )
+    if use_canonical:
+        canonical_type = _canonical_type_expr()
+        canonical_active = _usable_canonical_expr() & (canonical_type != "")
+        expr = (
+            pl.when(canonical_active)
+            .then(_type_value_expr(field, canonical_type, REASON_CANONICAL_INSTRUMENT))
+            .otherwise(expr)
+        )
+    return expr
+
+
+def _canonical_type_expr() -> pl.Expr:
+    raw = pl.col("canonical_identity_instrument").fill_null("")
+    return raw.replace_strict(CANONICAL_INSTRUMENT_TYPES, default="", return_dtype=pl.String)
+
+
+def _usable_canonical_expr() -> pl.Expr:
+    tier = pl.col("canonical_identity_tier").fill_null("")
+    contested = pl.col("canonical_identity_contested").fill_null(False)
+    return tier.is_in(["verified", "corroborated"]) | (
+        (tier == "openfigi_asserted") & ~contested
+    )
+
+
+def _type_value_expr(field: str, instrument_type: pl.Expr, reason: str) -> pl.Expr:
+    if field == "type":
+        return instrument_type
+    if field == "reason":
+        return pl.lit(reason)
+    # `hint` derives from the resolved instrument type.
+    return (
+        pl.when(instrument_type == TYPE_PREFERRED)
+        .then(pl.lit(HINT_PREFERRED))
+        .when(instrument_type.is_in([TYPE_FUND_OR_TRUST, TYPE_WARRANT, TYPE_UNIT, TYPE_RIGHT]))
+        .then(instrument_type)
+        .otherwise(pl.lit(HINT_OPERATING_OR_OTHER))
     )
 
 

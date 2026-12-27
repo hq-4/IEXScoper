@@ -142,6 +142,7 @@ data/*.parquet
 data/*.json
 *.csv
 !data/manual_overrides/ticker_era_resolution_ledger.csv
+!data/instrument_lane/lane_instrument_seeds.csv
 *.parquet
 
 # Output files
